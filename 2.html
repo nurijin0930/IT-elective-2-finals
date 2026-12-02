@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32 Pinout Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#061632);--ink:light-dark(#0b1f44,#eef3ff);--soft:light-dark(#4a5a7a,#a9b8d8);
+--blue:#0b3d91;--blue2:#1f6feb;--sky:light-dark(#e8f0ff,#0c2552);--yel:#ffc400;--yel2:light-dark(#fff4c7,#3a3000);
+--card:light-dark(#ffffff,#0b2250);--line:light-dark(#d5e1f7,#1c3a72);--ok:#1aa260;--warn:#f5a400;--bad:#e5484d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,5.5vw,50px)}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:20px;line-height:1.2}
+p{margin:0 0 .8em;max-width:68ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.blueband{background:var(--blue);color:#fff;background-image:radial-gradient(circle at 1px 1px,rgba(255,255,255,.08) 1px,transparent 0);background-size:22px 22px}
+.blueband .soft{color:#c9d8ff}.soft{color:var(--soft)}.lead{font-size:17px;color:var(--soft)}
+.skyband{background:var(--sky)}
+pre,.scroll{overflow-x:auto}code{font-family:"IBM Plex Mono",monospace;overflow-wrap:anywhere}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+button{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,.pin:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.top{display:flex;align-items:center;gap:16px;padding:12px max(5vw,16px);background:var(--blue);color:#fff;border-bottom:3px solid var(--yel)}
+.logo{font:700 20px "Chakra Petch";display:flex;gap:8px;align-items:center;white-space:nowrap}
+.logo i{width:14px;height:14px;background:var(--yel);border-radius:3px;box-shadow:0 0 10px var(--yel)}
+.links{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+.links a{flex:none;color:#fff;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;font-size:15px}
+.links a:hover{background:rgba(255,255,255,.12)}.links a.play{background:var(--yel);color:#0b1f44;font-weight:600}
+@media(min-width:900px){.top{position:sticky;top:0;z-index:20}}
+/* hero explorer */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px;align-items:start}
+.hero h1 span{color:var(--yel)}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chip{border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:99px;padding:7px 13px;font:500 14px "IBM Plex Sans";min-height:40px;cursor:pointer}
+.chip.on,.chip:hover{background:var(--yel);border-color:var(--yel);color:#0b1f44}
+.detail{background:#fff;color:#0b1f44;border-radius:16px;padding:20px;border:3px solid var(--yel);min-height:200px}
+.detail .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.st{display:inline-flex;gap:6px;align-items:center;border-radius:99px;padding:3px 12px;font-weight:600;font-size:14px;white-space:nowrap}
+.st.s{background:#d7f5e5;color:#0d6b3c}.st.c{background:#fff1c2;color:#7a5200}.st.x{background:#ffe0e1;color:#9b1c20}.st.p{background:#e1e9ff;color:#0b3d91}
+.fn{display:inline-block;background:#e8f0ff;color:#0b3d91;border-radius:6px;padding:2px 8px;margin:0 6px 6px 0;font:600 13px "IBM Plex Mono"}
+.boardwrap{display:flex;justify-content:center}
+.boardwrap svg{width:100%;max-width:560px;height:auto;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
+.pin{cursor:pointer}
+.pin .lab{fill:#fff;font:600 13px "IBM Plex Mono"}
+.pin .pill{fill:rgba(255,255,255,.1);transition:.2s}
+.pin .hole{fill:#ffc400;transition:.2s}
+.pin.dim{opacity:.28}
+.pin.lit .pill{fill:var(--yel)}.pin.lit .lab{fill:#0b1f44}
+.pin.sel .pill{fill:#fff}.pin.sel .lab{fill:#0b3d91}.pin.sel .hole{fill:#fff;r:9}
+.pin.s .ring{stroke:#3ddc84}.pin.c .ring{stroke:#ffc400}.pin.x .ring{stroke:#ff6b6f}.pin.p .ring{stroke:#9fb6e8}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:3px solid;margin-right:6px;vertical-align:-1px}
+/* info */
+.secthead{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-bottom:20px}
+.kicker{background:var(--yel);color:#0b1f44;font:600 13px "IBM Plex Sans";padding:3px 10px;border-radius:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:20px}
+.card.y{background:var(--yel2);border-color:var(--yel)}
+.light{border-top:8px solid}.light.s{border-top-color:var(--ok)}.light.c{border-top-color:var(--warn)}.light.x{border-top-color:var(--bad)}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.nums span{background:var(--sky);border-radius:8px;padding:4px 9px;font:600 14px "IBM Plex Mono"}
+.warnbox{background:var(--yel2);border-left:6px solid var(--yel);padding:12px 16px;border-radius:0 12px 12px 0;margin:12px 0}
+.big-n{font:700 clamp(36px,5vw,54px)/1 "Chakra Petch";color:var(--blue2)}
+.sim{display:grid;gap:10px;margin-top:10px}
+.sim input[type=range]{width:100%;accent-color:var(--blue2);height:28px}
+.meter{height:34px;border-radius:8px;background:var(--sky);overflow:hidden;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--blue2)}
+.meter b{position:absolute;inset:0;display:flex;align-items:center;padding-left:12px;font:600 15px "IBM Plex Mono";color:var(--ink)}
+.bulb{width:64px;height:64px;border-radius:50%;background:var(--yel);border:4px solid var(--blue);flex:none}
+.pad{width:100%;min-height:90px;border-radius:14px;border:3px dashed var(--blue2);background:linear-gradient(135deg,#d9dee6,#f5f7fa);color:#0b1f44;font:600 16px "Chakra Petch";cursor:pointer;touch-action:none}
+.pad.on{background:linear-gradient(135deg,#ffe27a,#ffc400);border-style:solid}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{background:var(--blue);color:#fff;font-family:"Chakra Petch"}
+td:first-child{font-weight:600}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+.flow span{background:var(--sky);border-radius:10px;padding:7px 11px;font-weight:600;font-size:15px}
+.flow span.k{background:var(--yel);color:#0b1f44}.flow em{font-style:normal;color:var(--blue2);font-weight:700}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.pick .card b{color:var(--blue2)}
+/* game */
+.cab{background:#071a3d;border:4px solid var(--yel);border-radius:22px;padding:clamp(16px,3vw,32px);color:#fff;box-shadow:0 0 0 8px var(--blue),0 20px 40px rgba(0,0,0,.35);max-width:920px;margin:0 auto}
+.hud{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:16px}
+.hud div{background:rgba(255,255,255,.08);border-radius:10px;padding:6px 12px;font:600 15px "Chakra Petch";white-space:nowrap}
+.hud b{color:var(--yel)}
+.leds{display:flex;gap:6px}.leds i{width:14px;height:14px;border-radius:50%;background:#3a4767}.leds i.on{background:var(--yel);box-shadow:0 0 10px var(--yel)}
+.timer{height:8px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden;margin-bottom:16px}.timer i{display:block;height:100%;background:var(--yel);width:100%;transition:width .25s linear}
+.q{font:600 clamp(20px,3vw,26px)/1.25 "Chakra Petch";margin-bottom:16px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opt{background:var(--blue);color:#fff;border:2px solid #2c5cc0;border-radius:12px;padding:14px;font:500 16px "IBM Plex Sans";text-align:left;cursor:pointer;min-height:56px}
+.opt:hover:not(:disabled){border-color:var(--yel)}.opt:disabled{cursor:default}
+.opt.good{background:var(--ok);border-color:var(--ok)}.opt.badc{background:var(--bad);border-color:var(--bad)}
+.fb{min-height:48px;margin-top:14px;color:#c9d8ff}
+.big{display:inline-block;background:var(--yel);color:#0b1f44;border:0;border-radius:12px;padding:14px 26px;font:700 18px "Chakra Petch";cursor:pointer;min-height:52px;text-decoration:none}
+.big.ghost{background:transparent;color:#fff;border:2px solid #fff}
+.pincard{margin:0 auto 18px;max-width:320px;background:var(--blue2);border-radius:18px;padding:22px;text-align:center;border:3px solid var(--yel)}
+.pincard b{display:block;font:700 46px/1 "Chakra Petch"}
+.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tl button{border:0;border-radius:14px;padding:14px 8px;font:700 17px "Chakra Petch";cursor:pointer;min-height:64px;color:#0b1f44}
+.tl .s{background:#3ddc84}.tl .c{background:var(--yel)}.tl .x{background:#ff6b6f}
+.gameboard{display:flex;justify-content:center}.gameboard svg{width:100%;max-width:480px;height:auto}
+.center{text-align:center}.center p{margin-inline:auto}
+.rank{font:700 clamp(32px,6vw,48px)/1.05 "Chakra Petch";color:var(--yel);margin:6px 0 10px}
+.dot{position:fixed;width:10px;height:10px;top:-12px;z-index:50;border-radius:2px;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+footer{background:var(--blue);color:#c9d8ff;font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><i></i>ESP32 Pinout Lab</div>
+  <nav class="links" aria-label="Sections">
+    <a href="index.html">ESP32 Explorer</a><a href="2.html">ESP32 Pinout Lab</a><a href="3.html">IoT in Simple Words</a><a class="play" href="#game">Play the game</a>
+  </nav>
+</header>
+
+<section class="band blueband" id="explorer">
+  <div class="wrap hero">
+    <div>
+      <h1>The <span>ESP32 pinout</span>, one pin at a time</h1>
+      <p class="soft">Finals Topic 10 · The DevKit V1 has 30 pins and 25 of them are GPIO. Pick a function to light up the pins that can do it, then tap any pin for its details.</p>
+      <div class="chips" id="filters"></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+      <div class="legend"><span><i style="border-color:#3ddc84"></i>Safe</span><span><i style="border-color:#ffc400"></i>Use with caution</span><span><i style="border-color:#ff6b6f"></i>Avoid</span><span><i style="border-color:#9fb6e8"></i>Power / control</span></div>
+    </div>
+    <div class="boardwrap" id="heroBoard"></div>
+  </div>
+</section>
+
+<section class="band" id="safe">
+  <div class="wrap">
+    <div class="secthead"><span class="kicker">Which GPIOs are safe?</span><h2>A traffic light for pin choice</h2></div>
+    <p class="lead">The ESP32 has many more GPIOs than the ESP8266, so you rarely need to juggle pins — but some have jobs during boot or are wired to other chips.</p>
+    <div class="grid3">
+      <div class="card light s"><h3>Safe: your top picks</h3><p>Perfectly safe for everyday inputs and outputs.</p><div class="nums" id="numS"></div></div>
+      <div class="card light c"><h3>Caution: only if needed</h3><p>Behaviour can be unpredictable, especially during boot.</p><div class="nums" id="numC"></div></div>
+      <div class="card light x"><h3>Avoid</h3><p>Used for flashing, debugging or the flash memory.</p><div class="nums" id="numX"></div></div>
+    </div>
+    <h3 style="margin-top:28px">Why the yellow and red pins need care</h3>
+    <div class="scroll"><table class="stack"><thead><tr><th>GPIO</th><th>Label</th><th>Status</th><th>Reason</th></tr></thead><tbody id="whyRows"></tbody></table></div>
+    <p class="soft" style="font-size:14px;margin-top:8px">GPIO 0 and GPIO 6–11 are in the safety table but aren't brought out as header pins on the 30-pin DevKit V1.</p>
+  </div>
+</section>
+
+<section class="band skyband" id="analog">
+  <div class="wrap">
+    <div class="secthead"><span class="kicker">Analog</span><h2>ADC reads voltages; DAC makes them</h2></div>
+    <div class="grid2">
+      <div class="card">
+        <h3>ADC: 2 × 12-bit SAR, 15 channels</h3>
+        <p>12 bits means 2<sup>12</sup> = 4096 levels: 0–3.3 V becomes a whole number from 0 to 4095. Slide the voltage to see the reading.</p>
+        <div class="sim"><label for="adcIn">Input voltage: <b id="adcV">1.65 V</b></label><input id="adcIn" type="range" min="0" max="3.3" step="0.01" value="1.65"><div class="meter"><i id="adcBar"></i><b id="adcOut"></b></div></div>
+        <div class="flow" style="margin-top:14px"><span class="k">ADC1</span><em>→</em><span>GPIO 32, 33, 34, 35, 36 (VP), 39 (VN)</span></div>
+        <div class="flow"><span class="k">ADC2</span><em>→</em><span>GPIO 0, 2, 4, 12, 13, 14, 15, 25, 26, 27</span></div>
+        <div class="warnbox"><b>Wi-Fi warning:</b> ADC2 pins can't be used while Wi-Fi is on. For a Wi-Fi project, read sensors on ADC1.</div>
+      </div>
+      <div class="card">
+        <h3>DAC: 2 × 8-bit channels</h3>
+        <p>Converts digital values into a true analog voltage between 0 and 3.3 V, like a "digital potentiometer". 8 bits gives 256 steps.</p>
+        <div class="sim"><label for="dacIn">DAC value: <b id="dacN">128</b></label><input id="dacIn" type="range" min="0" max="255" value="128"><div style="display:flex;gap:16px;align-items:center"><div class="bulb" id="bulb"></div><div><div class="big-n" id="dacV">1.66 V</div><span class="soft">output voltage</span></div></div></div>
+        <div class="flow" style="margin-top:14px"><span class="k">DAC1</span><em>→</em><span>GPIO 25</span><span class="k">DAC2</span><em>→</em><span>GPIO 26</span></div>
+        <p class="soft" style="font-size:14px">The slide says "0 to 256"; 8 bits gives 256 values, which run from 0 to 255.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="touch">
+  <div class="wrap grid2" style="align-items:center">
+    <div>
+      <div class="secthead"><span class="kicker">Capacitive touch</span><h2>9 pins that feel your finger</h2></div>
+      <p>When a finger gets close, the pin senses a change in capacitance. Attach any conductive thing — aluminum foil, conductive cloth, conductive paint — to make a pad. The low-noise, high-sensitivity design means small pads work.</p>
+      <p>Touch pins can also <b>wake the ESP32 from deep sleep</b>.</p>
+      <div class="nums"><span>T0 · GPIO4</span><span>T2 · GPIO2</span><span>T3 · GPIO15</span><span>T4 · GPIO13</span><span>T5 · GPIO12</span><span>T6 · GPIO14</span><span>T7 · GPIO27</span><span>T8 · GPIO33</span><span>T9 · GPIO32</span></div>
+    </div>
+    <div class="card y">
+      <h3>Try it: press and hold the foil pad</h3>
+      <button class="pad" id="pad">Touch pad on GPIO 4</button>
+      <div class="sim"><div class="meter"><i id="touchBar" style="width:80%"></i><b id="touchVal">touchRead(4) ≈ 80</b></div></div>
+      <p class="soft" style="font-size:14px">Illustration: the reading drops when touched, so your code checks for a value below a threshold. Real numbers vary by pad and wiring.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band skyband" id="comms">
+  <div class="wrap">
+    <div class="secthead"><span class="kicker">Communication</span><h2>I2C, SPI and UART</h2></div>
+    <div class="grid3">
+      <div class="card">
+        <h3>I2C</h3>
+        <p>Two I2C buses and no fixed I2C pins: any GPIO can be set as SDA (data) or SCL (clock).</p>
+        <div class="flow"><span class="k">SDA</span><em>→</em><span>GPIO 21</span></div>
+        <div class="flow"><span class="k">SCL</span><em>→</em><span>GPIO 22</span></div>
+        <p class="soft">These defaults keep existing Arduino code, libraries and sketches working.</p>
+      </div>
+      <div class="card">
+        <h3>SPI</h3>
+        <p>Three SPIs (SPI, HSPI, VSPI) in master or slave mode, 4 timing modes, up to 80 MHz, up to 64-byte FIFO.</p>
+        <table style="font-size:14px"><thead><tr><th>Line</th><th>VSPI</th><th>HSPI</th></tr></thead><tbody>
+          <tr><td>MOSI</td><td>23</td><td>13</td></tr><tr><td>MISO</td><td>19</td><td>12</td></tr><tr><td>CLK</td><td>18</td><td>14</td></tr><tr><td>CS</td><td>5</td><td>15</td></tr></tbody></table>
+      </div>
+      <div class="card">
+        <h3>UART</h3>
+        <p>Three UARTs for asynchronous serial (RS232, RS485) and IrDA, up to 5 Mbps, with CTS/RTS hardware and XON/XOFF software flow control.</p>
+        <div class="flow"><span style="background:#ffe0e1;color:#9b1c20">UART0</span><span>GPIO 1 / 3 · USB flashing &amp; debug</span></div>
+        <div class="flow"><span style="background:#ffe0e1;color:#9b1c20">UART1</span><span>reserved for flash chip</span></div>
+        <div class="flow"><span class="k">UART2</span><span>TX 17 / RX 16 · safe</span></div>
+        <p class="soft">Use UART2 for GPS, fingerprint or distance sensors.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="pwm">
+  <div class="wrap grid2" style="align-items:center">
+    <div>
+      <div class="secthead"><span class="kicker">PWM</span><h2>21 channels to dim and drive</h2></div>
+      <p>Every GPIO except the four input-only pins can output PWM — that's the 21 channels. Use it to drive motors and LEDs.</p>
+      <div class="flow"><span class="k">PWM timers</span><em>→</em><span>sync or independent timing</span></div>
+      <div class="flow"><span class="k">PWM operator</span><em>→</em><span>one waveform per channel</span></div>
+      <div class="flow"><span class="k">Capture sub-module</span><em>→</em><span>catches external timing events</span></div>
+    </div>
+    <div class="card">
+      <h3>Duty cycle demo</h3>
+      <label for="duty">Duty cycle: <b id="dutyV">50%</b></label>
+      <input id="duty" type="range" min="0" max="100" value="50" style="width:100%;accent-color:var(--blue2);height:28px">
+      <svg id="wave" viewBox="0 0 400 90" style="width:100%;height:auto;margin:8px 0" aria-label="PWM waveform"></svg>
+      <div style="display:flex;gap:14px;align-items:center"><div class="bulb" id="pwmBulb"></div><span class="soft">The faster the pin switches on and off, the more the LED looks steadily dimmed instead of blinking.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band skyband" id="special">
+  <div class="wrap">
+    <div class="secthead"><span class="kicker">Special pins</span><h2>RTC, strapping, power and enable</h2></div>
+    <div class="grid2">
+      <div class="card"><h3>RTC GPIOs</h3><p>Routed to the low-power RTC subsystem. While the Ultra Low Power (ULP) co-processor runs, they act as external wake-up sources from deep sleep.</p><div class="nums"><span>36</span><span>39</span><span>34</span><span>35</span><span>32</span><span>33</span><span>25</span><span>26</span><span>27</span><span>14</span><span>12</span><span>13</span><span>4</span><span>2</span><span>15</span></div></div>
+      <div class="card y"><h3>Strapping pins: 0, 2, 5, 12, 15</h3><p>Their states at power-on decide the mode:</p><div class="flow"><span class="k">BOOT mode</span><em>→</em><span>run the program in flash</span></div><div class="flow"><span class="k">FLASH mode</span><em>→</em><span>upload a program to flash</span></div><p class="soft">Avoid parts that pull these pins the wrong way during startup.</p></div>
+      <div class="card"><h3>Power pins</h3><div class="flow"><span class="k">VIN</span><span>regulated 5 V in</span></div><div class="flow"><span class="k">3V3</span><span>regulator output, up to 600 mA</span></div><div class="flow"><span class="k">GND</span><span>ground</span></div></div>
+      <div class="card"><h3>EN (enable) pin</h3><p>Pulled HIGH by default so the chip runs. Pulled LOW, the chip is disabled. The EN push-button pulls it LOW to reset the board.</p><div class="flow"><span>HIGH</span><em>→</em><span class="k">enabled</span><span>LOW</span><em>→</em><span style="background:#ffe0e1;color:#9b1c20">disabled / reset</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="choose">
+  <div class="wrap">
+    <div class="secthead"><span class="kicker">Apply it</span><h2>Which pin for which part?</h2></div>
+    <div class="pick">
+      <div class="card"><h3>LED or buzzer</h3><p>Any <b>safe output</b>: GPIO 4, 16–19, 21–23, 25–27, 32, 33. Need dimming? These all do PWM.</p></div>
+      <div class="card"><h3>Analog sensor + Wi-Fi</h3><p>Use <b>ADC1</b>: GPIO 32–36 or 39. ADC2 stops working once Wi-Fi is on.</p></div>
+      <div class="card"><h3>Push button</h3><p>Any safe GPIO; the <b>input-only</b> pins 34, 35, 36, 39 are fine too because they only need to read.</p></div>
+      <div class="card"><h3>OLED or I2C sensor</h3><p><b>SDA 21, SCL 22</b> — the defaults most libraries expect.</p></div>
+      <div class="card"><h3>GPS or fingerprint module</h3><p><b>UART2</b>: TX 17, RX 16. Leave UART0 (1/3) free for uploads.</p></div>
+      <div class="card"><h3>True analog output</h3><p><b>DAC</b> on GPIO 25 or 26.</p></div>
+      <div class="card"><h3>Touch button</h3><p>A <b>touch pin</b> such as GPIO 4, 13, 14, 27, 32 or 33.</p></div>
+      <div class="card y"><h3>Never for outputs</h3><p>GPIO 34, 35, 36, 39 can't be outputs. Avoid 1, 3 and 6–11 entirely.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band blueband" id="game">
+  <div class="wrap">
+    <div class="center" style="margin-bottom:24px"><h2>Pin Master Challenge</h2><p class="soft">Three levels: Quick Fire, Safe or Not?, and Pin Hunt on a real board.</p></div>
+    <div class="cab" id="cab"></div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap" style="text-align: center;">Finals Topic 10 – ESP32 Pinout Reference (30-pin DevKit V1). <br> Instructors: Mr. Reijus M. Cruz, Ms. Danly S. Gonzales, Mr. Crisanto Gayamo Jr.</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- pin data: [label, gpio, status, reason, functions[], tags[]] ---- */
+const L=[
+ ['EN',null,'p','Enable pin, pulled HIGH; LOW disables / resets the chip.',['EN','Reset'],['power']],
+ ['VP',36,'c','Input-only GPIO, cannot be configured as output.',['ADC1_0','RTC_GPIO0','SensVP'],['adc1','rtc','input']],
+ ['VN',39,'c','Input-only GPIO, cannot be configured as output.',['ADC1_3','RTC_GPIO3','SensVN'],['adc1','rtc','input']],
+ ['D34',34,'c','Input-only GPIO, cannot be configured as output.',['ADC1_6','RTC_GPIO4'],['adc1','rtc','input']],
+ ['D35',35,'c','Input-only GPIO, cannot be configured as output.',['ADC1_7','RTC_GPIO5'],['adc1','rtc','input']],
+ ['D32',32,'s','',['ADC1_4','Touch9','RTC_GPIO9','PWM'],['adc1','touch','rtc','pwm']],
+ ['D33',33,'s','',['ADC1_5','Touch8','RTC_GPIO8','PWM'],['adc1','touch','rtc','pwm']],
+ ['D25',25,'s','',['DAC1','ADC2_8','RTC_GPIO6','PWM'],['dac','adc2','rtc','pwm']],
+ ['D26',26,'s','',['DAC2','ADC2_9','RTC_GPIO7','PWM'],['dac','adc2','rtc','pwm']],
+ ['D27',27,'s','',['ADC2_7','Touch7','RTC_GPIO17','PWM'],['adc2','touch','rtc','pwm']],
+ ['D14',14,'s','',['ADC2_6','Touch6','HSPI_CLK','RTC_GPIO16','PWM'],['adc2','touch','spi','rtc','pwm']],
+ ['D12',12,'c','Strapping pin: must be LOW during boot.',['ADC2_5','Touch5','HSPI_MISO','RTC_GPIO15','PWM'],['adc2','touch','spi','rtc','pwm','strap']],
+ ['D13',13,'s','',['ADC2_4','Touch4','HSPI_MOSI','RTC_GPIO14','PWM'],['adc2','touch','spi','rtc','pwm']],
+ ['GND',null,'p','Ground.',['GND'],['power']],
+ ['VIN',null,'p','Power the board from a regulated 5 V supply.',['VIN 5V'],['power']]];
+const R=[
+ ['D23',23,'s','',['VSPI_MOSI','PWM'],['spi','pwm']],
+ ['D22',22,'s','',['I2C SCL','PWM'],['i2c','pwm']],
+ ['TX0',1,'x','TX pin of UART0, used for flashing and debugging.',['U0_TXD','PWM'],['uart','pwm']],
+ ['RX0',3,'x','RX pin of UART0, used for flashing and debugging.',['U0_RXD','PWM'],['uart','pwm']],
+ ['D21',21,'s','',['I2C SDA','PWM'],['i2c','pwm']],
+ ['D19',19,'s','',['VSPI_MISO','PWM'],['spi','pwm']],
+ ['D18',18,'s','',['VSPI_CLK','PWM'],['spi','pwm']],
+ ['D5',5,'c','Strapping pin: must be HIGH during boot.',['VSPI_CS','PWM'],['spi','pwm','strap']],
+ ['TX2',17,'s','',['U2_TXD','PWM'],['uart','pwm']],
+ ['RX2',16,'s','',['U2_RXD','PWM'],['uart','pwm']],
+ ['D4',4,'s','',['ADC2_0','Touch0','RTC_GPIO10','PWM'],['adc2','touch','rtc','pwm']],
+ ['D2',2,'c','Strapping pin: must be LOW during boot; also wired to the on-board LED.',['ADC2_2','Touch2','RTC_GPIO12','PWM','On-board LED'],['adc2','touch','rtc','pwm','strap']],
+ ['D15',15,'c','Strapping pin: must be HIGH during boot; pulling it LOW stops the startup log.',['ADC2_3','Touch3','HSPI_CS','RTC_GPIO13','PWM'],['adc2','touch','spi','rtc','pwm','strap']],
+ ['GND',null,'p','Ground.',['GND'],['power']],
+ ['3V3',null,'p','Output of the on-board regulator, up to 600 mA.',['3.3V out'],['power']]];
+const PINS=[...L.map((p,i)=>({id:'L'+i,side:0,row:i,lbl:p[0],g:p[1],st:p[2],why:p[3],fn:p[4],tags:p[5]})),...R.map((p,i)=>({id:'R'+i,side:1,row:i,lbl:p[0],g:p[1],st:p[2],why:p[3],fn:p[4],tags:p[5]}))];
+const byId=Object.fromEntries(PINS.map(p=>[p.id,p]));
+const STXT={s:'Safe to use',c:'Use with caution',x:'Avoid',p:'Power / control'};
+
+function boardSVG(prefix){
+  const W=560,H=640,bx=180,bw=200,y0=96,step=34;
+  let pins=PINS.map(p=>{
+    const y=y0+p.row*step,hx=p.side?bx+bw-20:bx+20,name=p.g!==null?'GPIO'+p.g:p.lbl;
+    const px=p.side?bx+bw+10:bx-10-108;
+    return `<g class="pin ${p.st}" data-id="${p.id}" tabindex="0" role="button" aria-label="${name}, ${STXT[p.st]}">
+      <rect class="pill" x="${px}" y="${y-13}" width="108" height="26" rx="13"/>
+      <text class="lab" x="${px+54}" y="${y+5}" text-anchor="middle">${name}</text>
+      <circle class="ring" cx="${hx}" cy="${y}" r="11" fill="#0a1c3f" stroke-width="3"/>
+      <circle class="hole" cx="${hx}" cy="${y}" r="5"/>
+      <text x="${p.side?hx-18:hx+18}" y="${y+4}" fill="#cfe0ff" font-size="10" font-family="IBM Plex Mono" text-anchor="${p.side?'end':'start'}">${p.lbl}</text></g>`}).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="ESP32 DevKit V1 30-pin board">
+  <defs><linearGradient id="${prefix}pcb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f6feb"/><stop offset="1" stop-color="#0a3486"/></linearGradient>
+  <linearGradient id="${prefix}can" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f5fa"/><stop offset="1" stop-color="#9aa6b8"/></linearGradient></defs>
+  <rect x="${bx}" y="24" width="${bw}" height="${H-34}" rx="16" fill="#06245e"/>
+  <rect x="${bx}" y="16" width="${bw}" height="${H-34}" rx="16" fill="url(#${prefix}pcb)"/>
+  <path d="M${bx+40} 34 h120 M${bx+40} 34 v18 h20 v-12 h20 v12 h20 v-12 h20 v12 h20 v-18" stroke="#ffc400" stroke-width="4" fill="none"/>
+  <rect x="${bx+64}" y="64" width="72" height="170" rx="5" fill="url(#${prefix}can)"/>
+  <text transform="translate(${bx+105} 149) rotate(-90)" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="14" fill="#0b1f44">ESP-WROOM-32</text>
+  <rect x="${bx+70}" y="300" width="60" height="60" rx="4" fill="#15171c"/><text x="${bx+100}" y="334" text-anchor="middle" font-size="10" font-family="IBM Plex Mono" fill="#cfd6e4">CP2102</text>
+  <rect x="${bx+76}" y="${H-46}" width="48" height="40" rx="5" fill="#c5ccd8"/>
+  <rect x="${bx+60}" y="${H-80}" width="26" height="26" rx="4" fill="#d9dde5"/><circle cx="${bx+73}" cy="${H-67}" r="8" fill="#2b2f38"/><text x="${bx+73}" y="${H-88}" text-anchor="middle" fill="#fff" font-size="11" font-family="Chakra Petch">EN</text>
+  <rect x="${bx+114}" y="${H-80}" width="26" height="26" rx="4" fill="#d9dde5"/><circle cx="${bx+127}" cy="${H-67}" r="8" fill="#2b2f38"/><text x="${bx+127}" y="${H-88}" text-anchor="middle" fill="#fff" font-size="11" font-family="Chakra Petch">BOOT</text>
+  ${pins}</svg>`;
+}
+
+/* ---- hero explorer ---- */
+const FILTERS=[['all','All pins'],['s','Safe'],['c','Caution'],['x','Avoid'],['input','Input-only'],['strap','Strapping'],['adc1','ADC1'],['adc2','ADC2'],['dac','DAC'],['touch','Touch'],['i2c','I2C'],['spi','SPI'],['uart','UART'],['pwm','PWM'],['rtc','RTC'],['power','Power']];
+const FNOTE={all:'30 pins: 25 GPIO plus EN, VIN, 3V3 and two GND.',s:'Top-priority pins, perfectly safe to use.',c:'Boot-sensitive or input-only pins. Use only when necessary.',x:'Wired to UART0 for flashing and debugging.',input:'GPIO 34, 35, 36, 39 can only read — never drive an LED with them.',strap:'GPIO 0, 2, 5, 12, 15 pick BOOT or FLASH mode at power-on (GPIO 0 is not on this header).',adc1:'6 ADC1 channels — the ones that still work with Wi-Fi on.',adc2:'9 ADC2 channels here — unavailable while Wi-Fi is enabled.',dac:'Two 8-bit DAC channels: GPIO 25 and 26.',touch:'9 capacitive touch pins; they can also wake the chip from deep sleep.',i2c:'Default I2C: SDA GPIO 21, SCL GPIO 22 (any GPIO can be assigned).',spi:'VSPI on 23/19/18/5 and HSPI on 13/12/14/15.',uart:'UART0 on 1/3 (avoid), UART2 on 17/16 (safe).',pwm:'21 PWM-capable GPIOs — every GPIO except the input-only four.',rtc:'15 RTC GPIOs here can wake the ESP32 from deep sleep.',power:'VIN 5 V in, 3V3 out up to 600 mA, GND, and EN.'};
+const match=(p,f)=>f==='all'||(['s','c','x'].includes(f)?p.st===f:p.tags.includes(f));
+$('#heroBoard').innerHTML=boardSVG('h');
+$('#filters').innerHTML=FILTERS.map(f=>`<button class="chip" data-f="${f[0]}">${f[1]}</button>`).join('');
+let curF='all';
+function applyF(f){curF=f;$$('#filters .chip').forEach(c=>c.classList.toggle('on',c.dataset.f===f));let n=0;
+  $$('#heroBoard .pin').forEach(el=>{const m=match(byId[el.dataset.id],f);if(m)n++;el.classList.toggle('dim',!m);el.classList.toggle('lit',m&&f!=='all')});
+  $('#detail').innerHTML=`<div class="row"><h3 style="margin:0">${FILTERS.find(x=>x[0]===f)[1]}</h3><span class="st p">${n} pin${n===1?'':'s'}</span></div><p>${FNOTE[f]}</p><p style="color:#4a5a7a;margin:0">Tap a pin on the board for its details.</p>`}
+function showPin(id){const p=byId[id];$$('#heroBoard .pin').forEach(el=>el.classList.toggle('sel',el.dataset.id===id));
+  $('#detail').innerHTML=`<div class="row"><h3 style="margin:0">${p.g!==null?'GPIO '+p.g:p.lbl}</h3><span class="fn" style="margin:0">board label ${p.lbl}</span><span class="st ${p.st}">${STXT[p.st]}</span></div>${p.why?`<p>${p.why}</p>`:'<p>No special restrictions — a great choice.</p>'}<div>${p.fn.map(f=>`<span class="fn">${f}</span>`).join('')}</div>`}
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)applyF(b.dataset.f)});
+$('#heroBoard').addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)showPin(g.dataset.id)});
+$('#heroBoard').addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showPin(g.dataset.id)}});
+applyF('all');
+
+/* ---- safe lists ---- */
+const extra=[[0,'D0','c','Must be HIGH during boot and LOW for programming.'],...[6,7,8,9,10,11].map(g=>[g,'D'+g,'x','Connected to flash memory.'])];
+const all=[...PINS.filter(p=>p.g!==null).map(p=>[p.g,p.lbl,p.st,p.why]),...extra].sort((a,b)=>a[0]-b[0]);
+['s','c','x'].forEach(s=>$('#num'+s.toUpperCase()).innerHTML=all.filter(p=>p[2]===s).map(p=>`<span>${p[0]}</span>`).join(''));
+$('#whyRows').innerHTML=all.filter(p=>p[2]!=='s').map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td><span class="st ${p[2]}">${STXT[p[2]]}</span></td><td>${p[3]}</td></tr>`).join('');
+
+/* ---- sims ---- */
+const adc=()=>{const v=+$('#adcIn').value,n=Math.round(v/3.3*4095);$('#adcV').textContent=v.toFixed(2)+' V';$('#adcBar').style.width=(n/4095*100)+'%';$('#adcOut').textContent='analogRead → '+n};
+$('#adcIn').addEventListener('input',adc);adc();
+const dac=()=>{const n=+$('#dacIn').value,v=n/255*3.3;$('#dacN').textContent=n;$('#dacV').textContent=v.toFixed(2)+' V';$('#bulb').style.opacity=.15+.85*n/255};
+$('#dacIn').addEventListener('input',dac);dac();
+const pad=$('#pad');const tv=on=>{pad.classList.toggle('on',on);$('#touchBar').style.width=(on?18:80)+'%';$('#touchVal').textContent=`touchRead(4) ≈ ${on?18:80}${on?' → touched!':''}`};
+pad.addEventListener('pointerdown',()=>tv(true));['pointerup','pointerleave','pointercancel'].forEach(e=>pad.addEventListener(e,()=>tv(false)));
+pad.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tv(true)}});pad.addEventListener('keyup',()=>tv(false));
+const wave=()=>{const d=+$('#duty').value;$('#dutyV').textContent=d+'%';let path='M0 75';for(let i=0;i<4;i++){const x=i*100,w=d;path+=` L${x} 75 L${x} ${w?15:75} L${x+w} ${w?15:75} L${x+w} 75`}path+=' L400 75';
+  $('#wave').innerHTML=`<rect width="400" height="90" fill="none"/><path d="${path}" stroke="#1f6feb" stroke-width="4" fill="none" stroke-linejoin="round"/><text x="2" y="12" font-size="11" fill="currentColor" font-family="IBM Plex Mono">3.3V</text><text x="2" y="88" font-size="11" fill="currentColor" font-family="IBM Plex Mono">0V</text>`;
+  $('#pwmBulb').style.opacity=.12+.88*d/100};
+$('#duty').addEventListener('input',wave);wave();
+
+/* ===== GAME ===== */
+const QS=[
+ ['A 12-bit ADC gives readings from 0 to…',['255','1023','4095','65535'],2,'2^12 = 4096 levels, so 0–4095.'],
+ ['Which ADC can’t be used while Wi-Fi is on?',['ADC1','ADC2','Both','Neither'],1,'Use ADC1 pins in Wi-Fi projects.'],
+ ['Which GPIOs are the two DAC outputs?',['21 and 22','16 and 17','25 and 26','34 and 35'],2,'DAC1 = GPIO25, DAC2 = GPIO26.'],
+ ['Default I2C pins for Arduino code are…',['SDA 21 / SCL 22','SDA 22 / SCL 21','SDA 16 / SCL 17','SDA 4 / SCL 5'],0,'GPIO21 is SDA, GPIO22 is SCL.'],
+ ['Which UART is the safe choice for a GPS module?',['UART0','UART1','UART2','None'],2,'UART0 is for flashing; UART1 is for flash memory.'],
+ ['How many PWM channels does the board have?',['9','15','21','25'],2,'All GPIOs except the 4 input-only pins.'],
+ ['How many strapping pins are there?',['2','3','5','9'],2,'GPIO 0, 2, 5, 12 and 15.'],
+ ['What can touch pins do besides sensing touch?',['Output 5 V','Wake the chip from deep sleep','Act as DAC','Flash the program'],1,'Touch pins can wake the ESP32.'],
+ ['When the EN pin is pulled LOW, the chip is…',['Enabled','Disabled / reset','In FLASH mode','In deep sleep'],1,'HIGH = enabled, LOW = disabled.'],
+ ['How much current can the 3V3 pin supply?',['100 mA','300 mA','600 mA','1 A'],2,'Up to 600 mA from the regulator.'],
+ ['How fast can the ESP32 SPI run?',['8 MHz','16 MHz','80 MHz','240 MHz'],2,'Up to 80 MHz, with up to 64-byte FIFO.'],
+ ['DAC resolution on the ESP32 is…',['8-bit','10-bit','12-bit','16-bit'],0,'Two 8-bit DAC channels.'],
+ ['RTC GPIOs are mainly used to…',['Keep the time','Wake from deep sleep','Drive motors','Upload code'],1,'They are external wake-up sources with the ULP co-processor.'],
+ ['What do strapping pins decide at power-on?',['Wi-Fi channel','BOOT or FLASH mode','CPU speed','I2C address'],1,'Run from flash, or upload to flash.']];
+const SAFEQ=shuffle(PINS.filter(p=>p.g!==null)).concat([{g:6,lbl:'D6',st:'x',why:'Connected to flash memory.'},{g:0,lbl:'D0',st:'c',why:'Must be HIGH during boot and LOW for programming.'}]);
+const HUNT=[
+ ['Tap a pin that can be a DAC output.',p=>p.tags.includes('dac')],
+ ['Tap the default I2C SDA pin.',p=>p.g===21],
+ ['Tap an analog pin that still works with Wi-Fi on (ADC1).',p=>p.tags.includes('adc1')],
+ ['Tap an input-only pin.',p=>p.tags.includes('input')],
+ ['Tap a UART2 pin for a GPS module.',p=>p.g===16||p.g===17],
+ ['Tap a capacitive touch pin.',p=>p.tags.includes('touch')],
+ ['Tap a strapping pin.',p=>p.tags.includes('strap')],
+ ['Tap the pin that gives 3.3 V out.',p=>p.lbl==='3V3'],
+ ['Tap the default I2C SCL pin.',p=>p.g===22],
+ ['Tap a VSPI pin.',p=>p.fn.some(f=>f.startsWith('VSPI'))],
+ ['Tap a safe pin that also does touch AND ADC1.',p=>p.g===32||p.g===33],
+ ['Tap a pin used for flashing and debugging.',p=>p.st==='x']];
+const cab=$('#cab');let S={};
+const hud=()=>`<div class="hud"><div>Level <b>${S.lvl}</b>/3</div><div>Score <b>${S.score}</b></div><div>Streak <b>${S.streak}</b></div><div class="leds" aria-label="${S.lives} lives left">${[0,1,2].map(i=>`<i class="${i<S.lives?'on':''}"></i>`).join('')}</div></div>`;
+const upd=()=>{const h=$('#cab .hud');if(h)h.outerHTML=hud()};
+const ok=t=>`<b style="color:var(--yel)">${t}</b>`,no=t=>`<b style="color:#ff8a8d">${t}</b>`;
+const bonus=()=>S.streak>1?(S.streak-1)*20:0;
+function timer(sec,onEnd){clearInterval(S.t);S.left=sec;S.t=setInterval(()=>{S.left-=.25;const b=$('#tb');if(b)b.style.width=(S.left/sec*100)+'%';if(S.left<=0){clearInterval(S.t);onEnd()}},250)}
+function intro(){clearInterval(S.t);cab.innerHTML=`<div class="center"><h3 style="font-size:28px">Think you know your pins?</h3><p class="soft">Level 1 · Quick Fire: 7 timed questions.<br>Level 2 · Safe or Not?: sort 8 pins with the traffic light.<br>Level 3 · Pin Hunt: find the right pin on a real board.</p><p class="soft">3 lives per level (the yellow LEDs). Speed and streaks earn bonus points.</p><button class="big" id="go">Start game</button></div>`;$('#go').onclick=start}
+function start(){S={lvl:1,score:0,streak:0,lives:3,i:0,qs:shuffle(QS).slice(0,7),c1:0,c2:0,c3:0};ask()}
+function ask(){
+ if(S.i>=S.qs.length||S.lives<=0)return next(2,'Safe or Not?',`Level 1: ${S.c1}/${S.qs.length} correct. A pin appears — tap Safe, Caution or Avoid before time runs out.`,lvl2);
+ const q=S.qs[S.i],ord=shuffle([0,1,2,3]);
+ cab.innerHTML=hud()+`<div class="timer"><i id="tb"></i></div><p class="soft">Question ${S.i+1} of ${S.qs.length}</p><div class="q">${q[0]}</div><div class="opts">${ord.map(o=>`<button class="opt" data-o="${o}">${q[1][o]}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+ timer(15,()=>ans(-1));$$('.opt').forEach(b=>b.onclick=()=>ans(+b.dataset.o));
+}
+function ans(o){clearInterval(S.t);const q=S.qs[S.i];
+ $$('.opt').forEach(b=>{b.disabled=true;const v=+b.dataset.o;if(v===q[2])b.classList.add('good');else if(v===o)b.classList.add('badc')});
+ let m;if(o===q[2]){S.streak++;S.c1++;const p=100+Math.round(S.left)*5+bonus();S.score+=p;m=ok('Correct! +'+p)+' '+q[3]}else{S.streak=0;S.lives--;m=no(o<0?'Time’s up!':'Not quite.')+' '+q[3]}
+ S.i++;upd();$('#fb').innerHTML=m+`<div style="margin-top:12px"><button class="big" id="nx">${S.lives<=0?'Out of lives — next level':'Next'}</button></div>`;$('#nx').focus();$('#nx').onclick=ask}
+function next(l,name,txt,fn){clearInterval(S.t);S.lvl=l;S.lives=3;S.i=0;cab.innerHTML=hud()+`<div class="center"><h3 style="font-size:26px">Level ${l} · ${name}</h3><p class="soft">${txt}</p><button class="big" id="go">Let’s go</button></div>`;$('#go').onclick=fn;$('#go').focus()}
+function lvl2(){S.pins=shuffle(SAFEQ.filter(p=>p.st!=='p')).slice(0,8);S.i=0;card()}
+function card(){
+ if(S.i>=S.pins.length||S.lives<=0)return next(3,'Pin Hunt',`Level 2: ${S.c2}/${S.pins.length} sorted right. Read the mission, then tap a matching pin on the board.`,lvl3);
+ const p=S.pins[S.i];
+ cab.innerHTML=hud()+`<div class="timer"><i id="tb"></i></div><p class="soft center">Pin ${S.i+1} of ${S.pins.length}</p><div class="pincard"><b>GPIO ${p.g}</b><span>board label ${p.lbl}</span></div><div class="tl"><button class="s" data-s="s">Safe</button><button class="c" data-s="c">Caution</button><button class="x" data-s="x">Avoid</button></div><div class="fb" id="fb"></div>`;
+ timer(10,()=>sort(null));$$('.tl button').forEach(b=>b.onclick=()=>sort(b.dataset.s));
+}
+function sort(s){clearInterval(S.t);const p=S.pins[S.i];$$('.tl button').forEach(b=>{b.disabled=true;b.style.opacity=b.dataset.s===p.st?1:.35});
+ const why=p.why||'No special restrictions.';let m;
+ if(s===p.st){S.streak++;S.c2++;const pts=80+Math.round(S.left)*5+bonus();S.score+=pts;m=ok(`Right — ${STXT[p.st]}! +${pts}`)+' '+why}
+ else{S.streak=0;S.lives--;m=no(s?'Wrong light!':'Time’s up!')+` It’s ${STXT[p.st].toLowerCase()}. ${why}`}
+ S.i++;upd();$('#fb').innerHTML=m+`<div style="margin-top:12px"><button class="big" id="nx">${S.lives<=0?'Out of lives — final level':'Next pin'}</button></div>`;$('#nx').focus();$('#nx').onclick=card}
+function lvl3(){S.hunt=shuffle(HUNT).slice(0,6);S.i=0;hunt()}
+function hunt(){
+ if(S.i>=S.hunt.length||S.lives<=0)return end();
+ const h=S.hunt[S.i];S.tries=0;
+ cab.innerHTML=hud()+`<div class="timer"><i id="tb"></i></div><p class="soft">Mission ${S.i+1} of ${S.hunt.length}</p><div class="q">${h[0]}</div><div class="fb" id="fb" style="min-height:30px;margin:0 0 10px"></div><div class="gameboard" id="gb">${boardSVG('g')}</div>`;
+ timer(20,()=>tap(null));
+ $('#gb').addEventListener('click',e=>{const g=e.target.closest('.pin');if(g)tap(g)});
+ $('#gb').addEventListener('keydown',e=>{const g=e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap(g)}});
+}
+function tap(el){const h=S.hunt[S.i];if(S.done)return;
+ const reveal=()=>$$('#gb .pin').forEach(x=>{const m=h[1](byId[x.dataset.id]);x.classList.toggle('lit',m);x.classList.toggle('dim',!m)});
+ if(el&&h[1](byId[el.dataset.id])){clearInterval(S.t);S.streak++;S.c3++;const pts=120+Math.round(S.left)*5+bonus();S.score+=pts;el.classList.add('sel');finish(ok('Found it! +'+pts)+` GPIO ${byId[el.dataset.id].g??byId[el.dataset.id].lbl} works.`)}
+ else if(el){S.streak=0;S.lives--;S.score=Math.max(0,S.score-20);el.classList.add('dim');const p=byId[el.dataset.id];
+   if(S.lives<=0){clearInterval(S.t);reveal();finish(no('Short circuit! Out of lives.')+' The glowing pins were correct.')}
+   else $('#fb').innerHTML=no(`−20 · ${p.g!==null?'GPIO '+p.g:p.lbl} doesn’t fit.`)+' Try again.'}
+ else{reveal();S.streak=0;finish(no('Time’s up!')+' The glowing pins were correct.')}
+ upd()}
+function finish(m){S.done=true;$('#fb').innerHTML=m+` <button class="big" id="nx" style="margin-left:8px;padding:10px 18px;font-size:16px">${S.i+1>=S.hunt.length||S.lives<=0?'See results':'Next mission'}</button>`;$('#nx').focus();$('#nx').onclick=()=>{S.done=false;S.i++;hunt()}}
+function end(){clearInterval(S.t);
+ const pct=S.score/3600;let r,m;
+ if(pct>=.75){r='Pinout Pro';m='You could wire a project without looking at the chart.'}
+ else if(pct>=.5){r='Safe Wiring';m='Nice! Review strapping and ADC2 rules to go pro.'}
+ else if(pct>=.3){r='Breadboard Builder';m='Good start — use the explorer filters and try again.'}
+ else{r='Check your wiring';m='Scroll back through the pinout explorer, then play again.'}
+ let best=0;try{best=+localStorage.getItem('esp32pinbest')||0;if(S.score>best)localStorage.setItem('esp32pinbest',S.score)}catch(e){}
+ cab.innerHTML=`<div class="center"><p class="soft">Final score</p><div class="rank">${S.score} pts</div><h3 style="font-size:26px">Rank: ${r}</h3><p class="soft">${m}</p><p class="soft">Quick Fire ${S.c1}/${S.qs.length} · Safe or Not ${S.c2}/${S.pins?S.pins.length:0} · Pin Hunt ${S.c3}/${S.hunt?S.hunt.length:0}${best?` · Best ${Math.max(best,S.score)}`:''}</p><div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="big" id="again">Play again</button><a class="big ghost" href="#explorer">Review pinout</a></div></div>`;
+ $('#again').onclick=start;
+ if(pct>=.5&&!reduce)for(let i=0;i<60;i++){const d=document.createElement('i');d.className='dot';d.style.left=Math.random()*100+'vw';d.style.background=['#ffc400','#1f6feb','#fff'][i%3];d.style.animationDuration=(1.6+Math.random()*1.8)+'s';d.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
+}
+intro();
+}
+</script>
+</body>
+</html>
